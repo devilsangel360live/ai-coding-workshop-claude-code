@@ -35,9 +35,11 @@ backgroundColor: #fff
 It runs Claude in a loop with tools to **read, edit, and execute** in your codebase — with permissions, hooks, and memory (CLAUDE.md) around it. Model + harness = the agent.
 
 **Suggestion-based assistance:**
+
 > You ask → receive a suggestion → accept or reject, one change at a time
 
 **Directing an agent:**
+
 > You describe a task → Claude Code reads your codebase → plans a series of actions → executes them — files written, commands run, tests executed
 
 The mental model shift: **you are directing a collaborator, not editing suggestions**
@@ -56,6 +58,7 @@ ol { grid-row: 3; }
 </style>
 
 ## One suggestion at a time
+
 1. Open file
 2. Position cursor
 3. Prompt for suggestion
@@ -63,6 +66,7 @@ ol { grid-row: 3; }
 5. Repeat for each change
 
 ## Directing Claude Code
+
 1. Describe what you want
 2. Claude Code reads relevant files
 3. Proposes changes (you review)
@@ -171,14 +175,14 @@ claude --continue   # Resume last session
 claude doctor       # Diagnose install & settings
 ```
 
-| Command | Purpose |
-|---|---|
-| `/help` | List commands |
-| `/context` | See what fills the context window |
-| `/model` | Pick model |
-| `/effort` | Set reasoning effort |
-| `/compact` | Summarize history |
-| `/clear` | Fresh session |
+| Command        | Purpose                                |
+| -------------- | -------------------------------------- |
+| `/help`        | List commands                          |
+| `/context`     | See what fills the context window      |
+| `/model`       | Pick model                             |
+| `/effort`      | Set reasoning effort                   |
+| `/compact`     | Summarize history                      |
+| `/clear`       | Fresh session                          |
 | `/code-review` | Review changes (`/review` is an alias) |
 
 **Shift+Tab** cycles permission modes: Auto → Manual → Accept edits → Plan
@@ -224,14 +228,14 @@ section { font-size: 24px; }
 
 ## What you'll do
 
-- Install and authenticate Claude Code *(if not done)*
+- Install and authenticate Claude Code _(if not done)_
 - Ask Claude Code to explore the TaskManager codebase
 - Run the tests and trigger a permission prompt in Manual mode
 - Learn the essential slash commands and Shift+Tab permission modes
 
 ## The key experiment
 
-Ask Claude Code: *"What is this project?"*
+Ask Claude Code: _"What is this project?"_
 
 Watch how it reads multiple files before answering — not guessing from a prompt, but actually reading your code.
 
@@ -243,13 +247,13 @@ Watch how it reads multiple files before answering — not guessing from a promp
 
 ## From accepting suggestions to directing an agent
 
-| Suggestion-based workflow | Directing the Claude Code harness |
-|---|---|
-| Ask for one change at a time | Describe a task-level outcome |
+| Suggestion-based workflow             | Directing the Claude Code harness                  |
+| ------------------------------------- | -------------------------------------------------- |
+| Ask for one change at a time          | Describe a task-level outcome                      |
 | Re-explain conventions in each prompt | Encode them once in `CLAUDE.md` + `.claude/rules/` |
-| One assistant, one context | Delegate to subagents in `.claude/agents/` |
-| Reuse prompts by copy-paste | Package workflows as skills in `.claude/skills/` |
-| Separate guidance per stack | Language-agnostic harness config |
+| One assistant, one context            | Delegate to subagents in `.claude/agents/`         |
+| Reuse prompts by copy-paste           | Package workflows as skills in `.claude/skills/`   |
+| Separate guidance per stack           | Language-agnostic harness config                   |
 
 ---
 
@@ -260,6 +264,7 @@ Watch how it reads multiple files before answering — not guessing from a promp
 👉 Open [docs/labs/lab-01-first-contact.md](../../../labs/lab-01-first-contact.md)
 
 **Goal for the next 20 minutes:**
+
 - Claude Code is installed and authenticated
 - You've had your first conversation about the TaskManager project
 - You've seen at least one permission prompt
@@ -267,4 +272,5 @@ Watch how it reads multiple files before answering — not guessing from a promp
 ---
 
 <!-- Navigation -->
+
 **Day 1 Module 00** | [Next: Features Tour →](01-claude-code-features-tour.md)
