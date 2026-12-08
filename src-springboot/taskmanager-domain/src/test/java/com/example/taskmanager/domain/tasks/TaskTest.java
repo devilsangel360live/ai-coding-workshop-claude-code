@@ -66,7 +66,7 @@ class TaskTest {
             LocalDateTime completedAt = null;
 
             // Act
-            Task task = Task.reconstitute(id, title, description, status, createdAt, completedAt);
+            Task task = Task.reconstitute(id, title, description, status, createdAt, completedAt, Priority.LOW, null);
 
             // Assert
             assertEquals(id, task.getId());
@@ -133,6 +133,74 @@ class TaskTest {
 
             // Assert
             assertEquals("Task Title", task.getTitle(), "Title should be trimmed");
+        }
+    }
+
+    @Nested
+    @DisplayName("Priority and Due Date")
+    class PriorityAndDueDate {
+
+        @Test
+        @DisplayName("should default priority to medium and due date to null when created without them")
+        void shouldDefaultPriorityToMediumAndDueDateToNullWhenCreatedWithoutThem() {
+            // Act
+            Task titleOnly = Task.create("Quick task");
+            Task withDescription = Task.create("Documented task", "Some details");
+
+            // Assert
+            assertEquals(Priority.MEDIUM, titleOnly.getPriority());
+            assertNull(titleOnly.getDueDate());
+            assertEquals(Priority.MEDIUM, withDescription.getPriority());
+            assertNull(withDescription.getDueDate());
+        }
+
+        @Test
+        @DisplayName("should set priority and due date when created with them")
+        void shouldSetPriorityAndDueDateWhenCreatedWithThem() {
+            // Arrange
+            LocalDateTime futureDate = LocalDateTime.now().plusDays(7);
+
+            // Act
+            Task task = Task.create("Release v2", "Ship it", Priority.HIGH, futureDate);
+
+            // Assert
+            assertEquals("Release v2", task.getTitle());
+            assertEquals("Ship it", task.getDescription());
+            assertEquals(Priority.HIGH, task.getPriority());
+            assertEquals(futureDate, task.getDueDate());
+        }
+
+        @Test
+        @DisplayName("should throw illegal argument exception when due date is in the past")
+        void shouldThrowIllegalArgumentExceptionWhenDueDateIsInThePast() {
+            // Arrange
+            LocalDateTime pastDate = LocalDateTime.now().minusDays(1);
+
+            // Act & Assert
+            IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> Task.create("Late task", null, Priority.HIGH, pastDate)
+            );
+            assertTrue(exception.getMessage().contains("future"), "Error message should say the due date must be in the future");
+        }
+
+        @Test
+        @DisplayName("should reconstitute priority and past due date without future-date check")
+        void shouldReconstitutePriorityAndPastDueDateWithoutFutureDateCheck() {
+            // Arrange
+            TaskId id = TaskId.newId();
+            LocalDateTime createdAt = LocalDateTime.now().minusDays(10);
+            LocalDateTime overdueDate = LocalDateTime.now().minusDays(2);
+
+            // Act
+            Task task = Task.reconstitute(
+                id, "Overdue task", "From database", TaskStatus.IN_PROGRESS,
+                createdAt, null, Priority.CRITICAL, overdueDate);
+
+            // Assert
+            assertEquals(id, task.getId());
+            assertEquals(Priority.CRITICAL, task.getPriority());
+            assertEquals(overdueDate, task.getDueDate());
         }
     }
 

@@ -1,5 +1,6 @@
 package com.example.taskmanager.application.services;
 
+import com.example.taskmanager.domain.tasks.Priority;
 import com.example.taskmanager.domain.tasks.Task;
 import com.example.taskmanager.domain.tasks.TaskId;
 import com.example.taskmanager.domain.tasks.TaskRepository;
@@ -8,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -51,6 +53,20 @@ public class TaskService {
     @Transactional
     public Task createTask(String title, String description) {
         Task task = Task.create(title, description);
+        return taskRepository.save(task);
+    }
+    
+    /**
+     * Creates a task with a priority and an optional due date.
+     *
+     * @param priority the priority name, case-insensitive; null means MEDIUM
+     * @param dueDate when the task is due; null for none, otherwise must be in the future
+     * @throws IllegalArgumentException if the priority is unknown or the due date is not in the future
+     */
+    @Transactional
+    public Task createTask(String title, String description, String priority, LocalDateTime dueDate) {
+        Priority parsedPriority = priority == null ? Priority.MEDIUM : Priority.fromString(priority);
+        Task task = Task.create(title, description, parsedPriority, dueDate);
         return taskRepository.save(task);
     }
     

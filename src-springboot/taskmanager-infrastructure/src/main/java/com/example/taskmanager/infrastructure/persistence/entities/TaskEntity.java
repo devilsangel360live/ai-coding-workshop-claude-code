@@ -40,4 +40,10 @@ public class TaskEntity {
     
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
+    
+    @Column(name = "priority", nullable = false, length = 20)
+    private String priority;
+    
+    @Column(name = "due_date")
+    private LocalDateTime dueDate;
 }

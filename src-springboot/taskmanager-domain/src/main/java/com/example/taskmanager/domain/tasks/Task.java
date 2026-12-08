@@ -21,6 +21,8 @@ public final class Task {
     private TaskStatus status;
     private final LocalDateTime createdAt;
     private LocalDateTime completedAt;
+    private Priority priority;
+    private LocalDateTime dueDate;
     
     // Private constructor - use factory methods
     private Task(TaskId id, String title, String description) {
@@ -30,6 +32,8 @@ public final class Task {
         this.status = TaskStatus.PENDING;
         this.createdAt = LocalDateTime.now();
         this.completedAt = null;
+        this.priority = Priority.MEDIUM;
+        this.dueDate = null;
     }
     
     /**
@@ -56,7 +60,25 @@ public final class Task {
     }
     
     /**
+     * Factory method to create a new Task with a priority and an optional due date.
+     * 
+     * @param title the task title (required, non-blank)
+     * @param description the task description (optional)
+     * @param priority the task priority
+     * @param dueDate when the task is due (optional; must be in the future when set)
+     * @return a new Task instance
+     * @throws IllegalArgumentException if title is blank or dueDate is not in the future
+     */
+    public static Task create(String title, String description, Priority priority, LocalDateTime dueDate) {
+        Task task = create(title, description);
+        task.priority = priority;
+        task.dueDate = validateDueDate(dueDate);
+        return task;
+    }
+    
+    /**
      * Reconstitute a Task from persistence (used by repositories).
+     * The due date is not checked: a persisted task may now be overdue.
      * 
      * @param id the task ID
      * @param title the task title
@@ -64,6 +86,8 @@ public final class Task {
      * @param status the task status
      * @param createdAt when the task was created
      * @param completedAt when the task was completed (may be null)
+     * @param priority the task priority
+     * @param dueDate when the task is due (may be null or in the past)
      * @return a Task instance
      */
     public static Task reconstitute(
@@ -72,13 +96,17 @@ public final class Task {
             String description,
             TaskStatus status,
             LocalDateTime createdAt,
-            LocalDateTime completedAt) {
+            LocalDateTime completedAt,
+            Priority priority,
+            LocalDateTime dueDate) {
         Task task = new Task(id, title, description);
         task.status = status;
         // Note: createdAt from constructor, but we need to override it
         // In a real implementation, we'd need to handle this better
         // For now, accepting the limitation
         task.completedAt = completedAt;
+        task.priority = priority;
+        task.dueDate = dueDate;
         return task;
     }
     
@@ -188,6 +216,16 @@ public final class Task {
         return status == TaskStatus.IN_PROGRESS;
     }
     
+    private static LocalDateTime validateDueDate(LocalDateTime dueDate) {
+        if (dueDate == null) {
+            return null;
+        }
+        if (!dueDate.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Due date must be in the future, but was " + dueDate);
+        }
+        return dueDate;
+    }
+    
     // Private validation method
     private String validateTitle(String title) {
         Objects.requireNonNull(title, "Task title cannot be null");
@@ -225,6 +263,14 @@ public final class Task {
     
     public LocalDateTime getCompletedAt() {
         return completedAt;
+    }
+    
+    public Priority getPriority() {
+        return priority;
+    }
+    
+    public LocalDateTime getDueDate() {
+        return dueDate;
     }
     
     @Override

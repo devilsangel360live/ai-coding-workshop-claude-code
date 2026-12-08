@@ -18,6 +18,8 @@ import java.util.UUID;
  * @param status the task status (PENDING, IN_PROGRESS, COMPLETED, CANCELLED)
  * @param createdAt when the task was created
  * @param completedAt when the task was completed (nullable)
+ * @param priority the task priority (LOW, MEDIUM, HIGH, CRITICAL)
+ * @param dueDate when the task is due (nullable)
  */
 public record TaskResponse(
     UUID id,
@@ -25,7 +27,9 @@ public record TaskResponse(
     String description,
     String status,
     LocalDateTime createdAt,
-    LocalDateTime completedAt
+    LocalDateTime completedAt,
+    String priority,
+    LocalDateTime dueDate
 ) {
     /**
      * Factory method to create a TaskResponse from a domain Task.
@@ -42,7 +46,9 @@ public record TaskResponse(
             task.getDescription(),
             task.getStatus().name(),
             task.getCreatedAt(),
-            task.getCompletedAt()
+            task.getCompletedAt(),
+            task.getPriority().name(),
+            task.getDueDate()
         );
     }
 }

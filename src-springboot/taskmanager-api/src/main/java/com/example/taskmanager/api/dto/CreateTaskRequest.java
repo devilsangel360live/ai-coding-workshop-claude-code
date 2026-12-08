@@ -3,6 +3,8 @@ package com.example.taskmanager.api.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.time.LocalDateTime;
+
 /**
  * Request DTO for creating a new task.
  * 
@@ -12,6 +14,8 @@ import jakarta.validation.constraints.Size;
  * 
  * @param title the task title (required, max 200 characters)
  * @param description the task description (optional)
+ * @param priority the priority name, case-insensitive (optional, defaults to MEDIUM)
+ * @param dueDate when the task is due (optional, must be in the future)
  */
 public record CreateTaskRequest(
     @NotBlank(message = "Task title is required")
@@ -19,8 +23,16 @@ public record CreateTaskRequest(
     String title,
     
     @Size(max = 2000, message = "Task description cannot exceed 2000 characters")
-    String description
+    String description,
+    
+    String priority,
+    
+    LocalDateTime dueDate
 ) {
+    public CreateTaskRequest(String title, String description) {
+        this(title, description, null, null);
+    }
+    
     /**
      * Factory method for creating a request with only a title.
      * 

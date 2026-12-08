@@ -1,5 +1,6 @@
 package com.example.taskmanager.infrastructure.persistence.mappers;
 
+import com.example.taskmanager.domain.tasks.Priority;
 import com.example.taskmanager.domain.tasks.Task;
 import com.example.taskmanager.domain.tasks.TaskId;
 import com.example.taskmanager.domain.tasks.TaskStatus;
@@ -35,6 +36,8 @@ public final class TaskMapper {
         entity.setStatus(task.getStatus().name());
         entity.setCreatedAt(task.getCreatedAt());
         entity.setCompletedAt(task.getCompletedAt());
+        entity.setPriority(task.getPriority().name());
+        entity.setDueDate(task.getDueDate());
         
         return entity;
     }
@@ -60,7 +63,9 @@ public final class TaskMapper {
             entity.getDescription(),
             status,
             entity.getCreatedAt(),
-            entity.getCompletedAt()
+            entity.getCompletedAt(),
+            Priority.fromString(entity.getPriority()),
+            entity.getDueDate()
         );
     }
 }

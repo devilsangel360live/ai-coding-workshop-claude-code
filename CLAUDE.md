@@ -31,6 +31,7 @@ src-springboot/              ← Spring Boot solution (see src-springboot/CLAUDE
 docs/labs/                   ← Step-by-step lab guides
 docs/presentations/          ← Marp slide decks
 docs/guides/                 ← Reference guides (agent design, customization)
+docs/adr/                    ← Architecture Decision Records (NNNN-title.md)
 .claude/settings.json        ← Permissions and hooks (Lab 9 teaching artifact; hooks need jq)
 .claude/agents/              ← Subagents: architecture-reviewer, backlog-generator, test-strategist
 .claude/skills/              ← Skills: test-data-generator
@@ -43,6 +44,7 @@ docs/guides/                 ← Reference guides (agent design, customization)
 - **Clean Architecture**: changes flow inward (API → Application → Domain); never the reverse
 - **Conventional Commits**: `feat:`, `fix:`, `test:`, `refactor:`, `docs:`, `chore:`
 - **No dead code**: remove unused code rather than commenting it out
+- **ADRs**: architecture decisions are recorded in `docs/adr/`. Read the relevant ADRs before changing domain models
 
 ## What NOT to Do
 

@@ -1,6 +1,7 @@
 package com.example.taskmanager.application.services;
 
 import com.example.taskmanager.application.services.TaskService.TaskNotFoundException;
+import com.example.taskmanager.domain.tasks.Priority;
 import com.example.taskmanager.domain.tasks.Task;
 import com.example.taskmanager.domain.tasks.TaskId;
 import com.example.taskmanager.domain.tasks.TaskRepository;
@@ -9,10 +10,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -87,6 +90,49 @@ class TaskServiceTest {
         void shouldThrowExceptionWhenCreatingTaskWithBlankTitle() {
             // Act & Assert
             assertThrows(IllegalArgumentException.class, () -> taskService.createTask("   "));
+            verify(taskRepository, never()).save(any(Task.class));
+        }
+
+        @Test
+        @DisplayName("should save task with priority and due date when both are given")
+        void shouldSaveTaskWithPriorityAndDueDateWhenBothAreGiven() {
+            // Arrange
+            LocalDateTime dueDate = LocalDateTime.now().plusDays(3);
+            when(taskRepository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            ArgumentCaptor<Task> savedTask = ArgumentCaptor.forClass(Task.class);
+
+            // Act
+            taskService.createTask("Release v2", "Ship it", "high", dueDate);
+
+            // Assert
+            verify(taskRepository, times(1)).save(savedTask.capture());
+            assertEquals("Release v2", savedTask.getValue().getTitle());
+            assertEquals(Priority.HIGH, savedTask.getValue().getPriority());
+            assertEquals(dueDate, savedTask.getValue().getDueDate());
+        }
+
+        @Test
+        @DisplayName("should default priority to medium when priority is null")
+        void shouldDefaultPriorityToMediumWhenPriorityIsNull() {
+            // Arrange
+            when(taskRepository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            ArgumentCaptor<Task> savedTask = ArgumentCaptor.forClass(Task.class);
+
+            // Act
+            taskService.createTask("Routine task", null, null, null);
+
+            // Assert
+            verify(taskRepository, times(1)).save(savedTask.capture());
+            assertEquals(Priority.MEDIUM, savedTask.getValue().getPriority());
+            assertNull(savedTask.getValue().getDueDate());
+        }
+
+        @Test
+        @DisplayName("should throw illegal argument exception when priority is unknown")
+        void shouldThrowIllegalArgumentExceptionWhenPriorityIsUnknown() {
+            // Act & Assert
+            assertThrows(IllegalArgumentException.class,
+                    () -> taskService.createTask("Task", null, "URGENT", null));
             verify(taskRepository, never()).save(any(Task.class));
         }
 

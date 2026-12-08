@@ -1,5 +1,6 @@
 package com.example.taskmanager.infrastructure.persistence.mappers;
 
+import com.example.taskmanager.domain.tasks.Priority;
 import com.example.taskmanager.domain.tasks.Task;
 import com.example.taskmanager.domain.tasks.TaskId;
 import com.example.taskmanager.domain.tasks.TaskStatus;
@@ -138,6 +139,7 @@ class TaskMapperTest {
             entity.setStatus("PENDING");
             entity.setCreatedAt(createdAt);
             entity.setCompletedAt(null);
+            entity.setPriority("MEDIUM");
 
             // Act
             Task task = mapper.toDomain(entity);
@@ -162,6 +164,7 @@ class TaskMapperTest {
             entity.setStatus("PENDING");
             entity.setCreatedAt(LocalDateTime.now());
             entity.setCompletedAt(null);
+            entity.setPriority("MEDIUM");
 
             // Act
             Task task = mapper.toDomain(entity);
@@ -229,6 +232,7 @@ class TaskMapperTest {
             entity.setStatus(status.name());
             entity.setCreatedAt(LocalDateTime.now().minusDays(1));
             entity.setCompletedAt(null);
+            entity.setPriority("MEDIUM");
             return entity;
         }
     }
@@ -268,6 +272,24 @@ class TaskMapperTest {
             // Assert
             assertEquals(TaskStatus.COMPLETED, roundTripTask.getStatus());
             assertNotNull(roundTripTask.getCompletedAt());
+        }
+
+        @Test
+        @DisplayName("should preserve priority and due date in round trip conversion")
+        void shouldPreservePriorityAndDueDateInRoundTripConversion() {
+            // Arrange
+            LocalDateTime dueDate = LocalDateTime.now().plusDays(5);
+            Task original = Task.create("Prioritised task", null, Priority.CRITICAL, dueDate);
+
+            // Act
+            TaskEntity entity = mapper.toEntity(original);
+            Task roundTripped = mapper.toDomain(entity);
+
+            // Assert
+            assertEquals("CRITICAL", entity.getPriority());
+            assertEquals(dueDate, entity.getDueDate());
+            assertEquals(Priority.CRITICAL, roundTripped.getPriority());
+            assertEquals(dueDate, roundTripped.getDueDate());
         }
     }
 }

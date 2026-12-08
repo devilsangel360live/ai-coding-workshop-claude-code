@@ -16,6 +16,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.*;
@@ -310,5 +312,51 @@ class TaskApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Description Update Task"))
                 .andExpect(jsonPath("$.description").value("Updated Description"));
+    }
+    
+    @Test
+    @DisplayName("Should create task with priority and due date")
+    void shouldCreateTaskWithPriorityAndDueDate() throws Exception {
+        String dueDate = LocalDateTime.now().plusDays(7).withNano(0).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        String body = """
+                {"title": "Release v2", "description": "Ship it", "priority": "HIGH", "dueDate": "%s"}
+                """.formatted(dueDate);
+        
+        mockMvc.perform(post("/api/tasks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.priority").value("HIGH"))
+                .andExpect(jsonPath("$.dueDate").value(dueDate));
+    }
+    
+    @Test
+    @DisplayName("Should reject unknown priority with ProblemDetail")
+    void shouldRejectUnknownPriorityWithProblemDetail() throws Exception {
+        String body = """
+                {"title": "Release v2", "priority": "URGENT"}
+                """;
+        
+        mockMvc.perform(post("/api/tasks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.detail", containsString("LOW, MEDIUM, HIGH, CRITICAL")));
+    }
+    
+    @Test
+    @DisplayName("Should default priority to MEDIUM when omitted")
+    void shouldDefaultPriorityToMediumWhenOmitted() throws Exception {
+        String body = """
+                {"title": "Routine task"}
+                """;
+        
+        mockMvc.perform(post("/api/tasks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.priority").value("MEDIUM"))
+                .andExpect(jsonPath("$.dueDate").doesNotExist());
     }
 }
