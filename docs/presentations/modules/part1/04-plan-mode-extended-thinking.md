@@ -178,7 +178,7 @@ The real controls are **effort** (session) and **`ultrathink`** (one turn).
 
 - **`ultrathink`** anywhere in a prompt → deeper reasoning for *that turn* only (rainbow text when it can raise the turn to `xhigh`)
 - **`Option+T` / `Alt+T`** → thinking on/off for the session (newest models always think)
-- **`Ctrl+O`** → show the thinking in verbose mode
+- **`Ctrl+O`** → open the transcript viewer and expand thinking (a collapsed stub unless `showThinkingSummaries` is on)
 
 | Reach for more effort when | Stay at default (or lower) when |
 |---|---|

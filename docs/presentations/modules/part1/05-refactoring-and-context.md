@@ -411,7 +411,7 @@ Complete Phase 1 and Phase 2 cleanly. Phase 3 is the extension.
 3. Ask Claude Code to rename params and extract methods — no logic changes (Phase 2)
 4. Confirm tests still pass
 5. Commit
-6. Start Phase 3 if time permits: fix the `Chk`/`Validate` bug
+6. Start Phase 3 if time permits: fix the real bugs the review found
 
 **Before Phase 3:** check `/context`, then `/compact <what to keep>`.
 
