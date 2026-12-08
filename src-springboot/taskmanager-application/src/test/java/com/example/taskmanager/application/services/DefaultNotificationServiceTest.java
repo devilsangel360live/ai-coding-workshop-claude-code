@@ -1,6 +1,7 @@
 package com.example.taskmanager.application.services;
 
 import com.example.taskmanager.application.ports.EmailSender;
+import com.example.taskmanager.application.ports.PushSender;
 import com.example.taskmanager.application.ports.SmsSender;
 import com.example.taskmanager.domain.tasks.Task;
 import org.junit.jupiter.api.DisplayName;
@@ -17,7 +18,7 @@ import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for DefaultNotificationService.
- * Verifies delegation to the EmailSender and SmsSender ports using Mockito.
+ * Verifies delegation to the EmailSender, SmsSender and PushSender ports using Mockito.
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("DefaultNotificationService Unit Tests")
@@ -28,6 +29,9 @@ class DefaultNotificationServiceTest {
 
     @Mock
     private SmsSender smsSender;
+
+    @Mock
+    private PushSender pushSender;
 
     @InjectMocks
     private DefaultNotificationService notificationService;
@@ -146,6 +150,35 @@ class DefaultNotificationServiceTest {
 
             verify(emailSender, never()).send(any(Task.class));
             verify(smsSender, never()).send(any(Task.class));
+        }
+    }
+
+    @Nested
+    @DisplayName("Send Push Operations")
+    class SendPushOperations {
+
+        @Test
+        @DisplayName("should send push when task is valid")
+        void shouldSendPushWhenTaskIsValid() {
+            // Arrange
+            Task task = Task.create("Review pull request");
+
+            // Act
+            notificationService.sendPush(task);
+
+            // Assert
+            verify(pushSender, times(1)).send(task);
+            verify(emailSender, never()).send(any(Task.class));
+            verify(smsSender, never()).send(any(Task.class));
+        }
+
+        @Test
+        @DisplayName("should throw illegal argument exception when task is null")
+        void shouldThrowIllegalArgumentExceptionWhenTaskIsNull() {
+            // Act & Assert
+            assertThrows(IllegalArgumentException.class, () -> notificationService.sendPush(null));
+
+            verify(pushSender, never()).send(any(Task.class));
         }
     }
 }
