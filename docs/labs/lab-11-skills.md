@@ -18,7 +18,7 @@ Lab 10 gave Claude Code new tools through MCP. This lab gives Claude Code new *p
 
 A **Skill** is a directory containing a `SKILL.md` file. Its short description is always in context, and its full body of instructions loads only when the skill is invoked, either automatically by Claude or by you typing `/skill-name`. Skills sit between CLAUDE.md (always-on context) and subagents (delegated, isolated execution, taught next in Lab 12).
 
-> **Custom commands are now skills.** A file at `.claude/commands/deploy.md` and a skill at `.claude/skills/deploy/SKILL.md` both create `/deploy`. Existing `.claude/commands/` files keep working, but skills add a directory for supporting files, richer frontmatter, and automatic invocation. Prefer skills for new work.
+> **Custom commands are now skills.** A file at `.claude/commands/deploy.md` and a skill at `.claude/skills/deploy/SKILL.md` both create `/deploy`. Existing `.claude/commands/` files keep working, but skills add a directory for supporting files, richer frontmatter, and automatic invocation. If a skill and a command file share a name, the skill wins. Prefer skills for new work.
 
 ---
 
@@ -53,7 +53,7 @@ Skills fill a specific gap. You want Claude Code to know that a procedure exists
 This is the core idea behind Skills:
 
 1. At session start, Claude Code loads every skill's **name** and **description** (plus optional `when_to_use`) into context. This is cheap and always present.
-2. When a task matches a skill's description, or you type `/skill-name`, Claude Code loads the **full SKILL.md body**. Once loaded, it stays in context for the rest of the session.
+2. When a task matches a skill's description, or you type `/skill-name`, Claude Code loads the **full SKILL.md body**. Once loaded, it stays in context across turns. After auto-compaction, invoked skills are re-attached within a shared token budget, so older ones can drop out.
 3. Supporting files (templates, scripts, reference docs) load only when the body tells Claude to read them.
 
 This is why the *description* matters more than almost anything else in a skill. It's the only part that is always loaded, and it decides whether the skill gets used at all. Keep `SKILL.md` under about 500 lines and move detail into supporting files.
@@ -123,7 +123,7 @@ In Claude Code, run:
 /skills
 ```
 
-The menu lists every available skill and its source (project, personal, plugin, bundled). Type to filter, and press `t` to sort by token cost. Find `test-data-generator`. Bundled skills such as `/code-review`, `/simplify`, and `/debug` also appear here.
+The menu lists your available skills (project, personal, and plugin). Type to filter by name, description, or source, and press `t` to sort by token count. Find `test-data-generator`. Bundled skills such as `/code-review`, `/simplify`, and `/debug` don't appear here; they're listed in the [commands reference](https://code.claude.com/docs/en/commands.md).
 
 Then open the files in your editor (or ask Claude to show them):
 
@@ -213,11 +213,11 @@ Use src-dotnet/CLAUDE.md and src-springboot/CLAUDE.md as the source of truth for
 
 Review the generated body. It should reference concrete layer names and paths from this repo, not generic architecture advice.
 
-> **Optional:** add `` !`git diff --name-only` `` to the body so the list of changed files is injected before Claude reads the skill. This works only if the command is allowed by your permissions.
+> **Optional:** add `` !`git diff --name-only` `` to the body so the list of changed files is injected before Claude reads the skill. Each injected command is checked against your permissions, and if one isn't allowed, the whole invocation is aborted unless you pre-approve the command in `allowed-tools`.
 
 ### C.4 Test That It Activates
 
-No restart is needed. Claude Code watches `.claude/skills/` and picks up new or edited skills within the current session. (If you create a top-level skills directory that didn't exist when the session started, run `/reload-skills`.)
+No restart is needed. Claude Code watches `.claude/skills/` and picks up new or edited skills within the current session. If a new skill doesn't appear, run `/reload-skills`.
 
 Confirm it appears in `/skills`, then trigger it **automatically** with a prompt that matches the description:
 
@@ -297,7 +297,7 @@ Where should the line be between "this belongs in CLAUDE.md or a rule" and "this
 **The skill doesn't seem to activate**
 
 - Confirm the file is at `.claude/skills/clean-architecture-boundary-check/SKILL.md`
-- Run `/skills` to confirm Claude Code sees it. If the `.claude/skills/` directory didn't exist when your session started, run `/reload-skills`
+- Run `/skills` to confirm Claude Code sees it. If a new skill doesn't appear, run `/reload-skills`
 - Broaden the description. If it only mentions ".NET", a Spring Boot prompt won't trigger it
 - Check that you didn't set `disable-model-invocation: true`, which removes the description from Claude's context
 

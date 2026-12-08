@@ -18,7 +18,7 @@
 
 Everything you've done in the workshop has been interactive — a human in the loop. But Claude Code also runs headlessly: accepting a prompt via CLI flags, doing the work, and exiting. This opens up automation workflows that would otherwise require a human at a terminal.
 
-Programmatic Claude Code is part of the **Claude Agent SDK** (formerly the "Claude Code SDK"). The SDK is available three ways: the `claude -p` CLI you'll use in this lab, plus Python and TypeScript packages for building your own agents with the same tools, permissions, hooks, and sessions.
+Programmatic Claude Code is part of the **Claude Agent SDK** (formerly the "Claude Code SDK"). The `claude -p` CLI you'll use in this lab is Claude Code's headless mode. For building your own agents with the same tools, permissions, hooks, and sessions, the Agent SDK ships as Python (`claude-agent-sdk`) and TypeScript (`@anthropic-ai/claude-agent-sdk`) packages.
 
 ---
 
@@ -27,7 +27,7 @@ Programmatic Claude Code is part of the **Claude Agent SDK** (formerly the "Clau
 - Completed Labs 1–12
 - Comfortable with basic shell scripting and pipes
 - `jq` installed (for parsing JSON output)
-- Authenticated Claude Code. `claude -p` uses the same login as your interactive sessions (Claude subscription or `ANTHROPIC_API_KEY`). The only exception is `--bare` mode, which requires `ANTHROPIC_API_KEY` (or a cloud provider).
+- Authenticated Claude Code. `claude -p` uses the same login as your interactive sessions (Claude subscription or `ANTHROPIC_API_KEY`). The only exception is `--bare` mode, which ignores your subscription login and needs `ANTHROPIC_API_KEY` (or an `apiKeyHelper` in the `--settings` JSON, or cloud-provider credentials).
 
 ---
 
@@ -126,6 +126,8 @@ claude -p "Fix the naming convention violations in LegacyTaskProcessor.cs, then 
 
 Review the result with `git diff` — and remember `/rewind` doesn't help you here; use git.
 
+> **Spring Boot track:** the prompts and tool rules in this lab use .NET paths and `dotnet` commands. Swap in `src-springboot/` paths (for example `LegacyTaskProcessor.java` under `taskmanager-infrastructure`) and `Bash(mvn test *)` or `Bash(mvn *)` in `--allowedTools`.
+
 > **Prefix matching:** `Bash(git diff *)` (with a space before `*`) matches `git diff` and `git diff --stat` but not `git diff-index`. The older `Bash(git diff:*)` form still works.
 
 ---
@@ -212,6 +214,8 @@ Create the file .githooks/pre-commit with the script above. Make it executable.
 chmod +x .githooks/pre-commit
 git config core.hooksPath .githooks
 ```
+
+> **Turn it off when you're done:** every commit now runs a Claude review (and costs money), including your commits in later labs. Undo it with `git config --unset core.hooksPath`.
 
 > Asking for a fixed first token (`BLOCK`/`OK`) is far more reliable than grepping prose for words like "bug".
 
@@ -320,6 +324,33 @@ Review these workflows with the group. Note: they are patterns to understand, no
 
 > Not on GitHub? The same `claude -p` patterns work in any CI system (GitLab CI/CD has its own guide). Install the CLI on the runner with the native installer, set `ANTHROPIC_API_KEY` from a secret, and prefer `--bare` for reproducibility.
 
+**Azure Pipelines (pattern to review, not to run in the lab)**
+
+Store `ANTHROPIC_API_KEY` as a *secret* pipeline variable in the Azure DevOps UI, not in the YAML. Azure Pipelines does **not** export secret variables to script steps automatically, so map it explicitly with `env:`:
+
+```yaml
+trigger: none
+pool:
+  vmImage: ubuntu-latest
+steps:
+- bash: |
+    curl -fsSL https://claude.ai/install.sh | bash
+    export PATH="$HOME/.local/bin:$PATH"
+    claude --version
+  displayName: Install Claude Code
+- bash: |
+    export PATH="$HOME/.local/bin:$PATH"
+    claude --bare -p "Review src-springboot for layering violations and summarize" \
+      --max-turns 10 \
+      --allowedTools "Read,Grep,Glob" \
+      --permission-mode dontAsk < /dev/null
+  displayName: Run Claude Code (read-only)
+  env:
+    ANTHROPIC_API_KEY: $(ANTHROPIC_API_KEY)
+```
+
+The installer puts `claude` in `~/.local/bin`, which isn't on `PATH` by default, hence the `export`. `--bare` skips your repo's hooks, skills, `.mcp.json` and `CLAUDE.md`, so it only gets the tools and settings you pass on the command line. This snippet hasn't been run on your agent image: check that it meets Claude Code's Linux requirements before relying on it.
+
 ### D.3 Nightly Code Quality Report
 
 ```bash
@@ -341,7 +372,7 @@ Format as a markdown report.
   --permission-mode dontAsk \
   --allowedTools "Read,Grep,Glob,Bash(git log *)" \
   --max-turns 20 \
-  > "docs/reports/quality-$DATE.md"
+  > "docs/reports/quality-$DATE.md" < /dev/null
 
 echo "Report generated: docs/reports/quality-$DATE.md"
 ```
@@ -349,6 +380,8 @@ echo "Report generated: docs/reports/quality-$DATE.md"
 ```
 Create the file scripts/nightly-quality-report.sh with this content and make it executable.
 ```
+
+> `docs/reports/` isn't git-ignored, so don't `git add -A` the generated report by accident.
 
 ---
 

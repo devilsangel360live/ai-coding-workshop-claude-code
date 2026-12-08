@@ -234,7 +234,7 @@ Use gh to read the review comments on PR #12 and address each one.
 `/pr-comments` was **removed** — just ask Claude, as above.
 `/code-review 12 --comment` posts findings as inline PR comments.
 
-**Another host?** Use its CLI: GitLab `glab` (`/code-review --comment` posts to a merge request), Azure DevOps `az repos pr create`. Or paste `pr-body.md` into the web UI. On a shared repo, open the PR but **don't complete it**.
+**Another host?** GitLab: `glab` (`/code-review --comment` posts to a merge request). Azure DevOps: open the PR in the web UI (`--comment` doesn't support it). Paste `pr-body.md` there. On a shared repo, open the PR but **don't complete it**.
 
 ---
 

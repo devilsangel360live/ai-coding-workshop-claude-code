@@ -129,8 +129,8 @@ A forked skill that only contains guidelines (no task) returns nothing useful.
 | Plugin | `<plugin>/skills/<name>/` | `/plugin-name:name` |
 | Enterprise | Managed settings dir | `/name` |
 
-- **`/skills`** — browse everything available (project, personal, plugin, bundled like `/code-review`, `/simplify`, `/debug`)
-- Skills are **live-reloaded** — edit SKILL.md, no restart (`/reload-skills` for a brand-new top-level dir)
+- **`/skills`** — browse your skills (project, personal, plugin); bundled skills like `/code-review`, `/simplify`, `/debug` are in the commands reference, not here
+- Skills are **live-reloaded** — edit SKILL.md, no restart (`/reload-skills` if a new skill doesn't appear)
 - Follows the open **Agent Skills** standard (agentskills.io)
 
 ---

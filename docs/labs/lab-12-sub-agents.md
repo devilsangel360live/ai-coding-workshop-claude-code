@@ -78,12 +78,12 @@ You are a senior software architect ...   ← becomes the subagent's system prom
 |---|---|
 | `name`, `description` | Required. The description tells Claude **when** to delegate. "Use proactively when…" encourages automatic delegation |
 | `tools` | Allowlist. If you omit it, the subagent inherits **all** tools, including MCP tools (use `disallowedTools` to deny specific ones) |
-| `model` | `sonnet`, `opus`, `haiku`, a full model ID, or `inherit` (same model as your session) |
+| `model` | `sonnet`, `opus`, `haiku`, `fable`, a full model ID, or `inherit` (same model as your session) |
 | Others (optional) | `permissionMode`, `maxTurns`, `skills` (preload skills), `mcpServers`, `hooks`, `memory`, `background`, `isolation: worktree`, `color` |
 
-The body is the subagent's **entire** system prompt. It does not receive Claude Code's own system prompt or your conversation history; it receives only the task Claude writes for it.
+The body is the subagent's system prompt (plus basic environment details). It does not receive Claude Code's own system prompt or your conversation history. It gets only the task message Claude writes for it, plus your `CLAUDE.md` files and project rules.
 
-> `/agents` no longer opens a wizard. It prints a reminder to ask Claude or edit `.claude/agents/` (project) and `~/.claude/agents/` (personal) directly. Files you add or edit there are picked up live.
+> `/agents` no longer opens a wizard. It prints a reminder to ask Claude or edit `.claude/agents/` (project) and `~/.claude/agents/` (personal) directly. Files you add or edit there are picked up live, with no restart. (Restart only if the agent lives in a directory you added with `--add-dir`, or you started the session with `--disable-slash-commands`.)
 
 ### A.2 Invoke by Natural Language
 
@@ -97,7 +97,7 @@ Read the report. It should follow the agent's output format (Summary → ✅ Str
 
 ### A.3 Invoke by @-mention
 
-An @-mention **guarantees** that a specific subagent runs, rather than leaving the choice to Claude. Type `@`, then pick the agent from the typeahead (it appears as `test-strategist (agent)`):
+An @-mention tells Claude to run a specific subagent for the task, rather than leaving the choice to Claude. Type `@`, then pick the agent from the typeahead (it appears as `test-strategist (agent)`):
 
 ```
 @"test-strategist (agent)" plan tests for the Task status transitions in both stacks
@@ -198,7 +198,7 @@ Create a project subagent at .claude/agents/api-contract-checker.md. Requirement
 Show me the frontmatter before writing the body.
 ```
 
-Then test it twice: once with an explicit @-mention, and once with a prompt that should trigger it automatically. If you created `.claude/agents/` yourself during this session and it didn't exist when the session started, restart Claude Code so the new directory is watched.
+Then test it twice: once with an explicit @-mention, and once with a prompt that should trigger it automatically. If the new agent doesn't show up after a few seconds, restart Claude Code.
 
 ### C.3 Subagent, Skill, or Main Conversation?
 
@@ -224,7 +224,7 @@ Research the Domain, Application, and API layers of src-springboot/ in parallel 
 - Subagents start in the background, so you can keep typing. Press **Ctrl+B** to send a running foreground task to the background.
 - `/tasks` lists running and recently finished subagents; select one to open its transcript, or press `x` to stop it.
 - Each subagent's result lands in your main context. Many detailed results can still fill it up, so ask for concise summaries.
-- Subagents work inside one session. For independent long-running sessions, see the [background agents](https://code.claude.com/docs/en/agent-view) and [agent teams](https://code.claude.com/docs/en/agent-teams) docs.
+- Subagents work inside one session. For independent long-running sessions, see the [background agents](https://code.claude.com/docs/en/agent-view) docs (`claude agents`; subagents a session spawns aren't listed there as separate rows) and the [agent teams](https://code.claude.com/docs/en/agent-teams) docs (experimental, off by default).
 
 ---
 
@@ -243,7 +243,7 @@ Research the Domain, Application, and API layers of src-springboot/ in parallel 
 1. **Preload a skill:** add `skills: [test-data-generator]` to `test-strategist` so its plan includes ready-made fixtures. Compare the output before and after.
 2. **Run a whole session as an agent:** `claude --agent architecture-reviewer` makes the reviewer your main thread. Notice that it can't edit anything.
 3. **Persistent memory:** add `memory: project` to `architecture-reviewer` and ask it to record recurring violations it finds. Review what it saved after two runs.
-4. **Isolation:** create a refactoring subagent with `isolation: worktree` and point it at `LegacyTaskProcessor`, so its edits happen in a separate git worktree.
+4. **Isolation:** create a refactoring subagent with `isolation: worktree` and point it at `LegacyTaskProcessor`, so its edits happen in a separate git worktree. The worktree branches from `origin/HEAD`, so in an Azure DevOps clone first check that `git rev-parse --abbrev-ref origin/HEAD` prints a branch.
 
 ---
 
@@ -258,7 +258,7 @@ Research the Domain, Application, and API layers of src-springboot/ in parallel 
 **The subagent doesn't appear in the @ typeahead**
 
 - Check that the file is in `.claude/agents/` with `---` on the first line and both `name` and `description` set
-- If `.claude/agents/` didn't exist when the session started, restart Claude Code
+- Files in `.claude/agents/` load live; if the agent still doesn't show up after a few seconds, restart Claude Code
 
 **The subagent can't do something it needs to**
 

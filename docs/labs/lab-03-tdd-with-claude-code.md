@@ -273,7 +273,7 @@ Keep it under 15 lines.
 
 ### 5b.3 Try Again
 
-`/clear`, then send the same push-notification prompt. This time the tool calls should go: edit a test → run the tests (fails) → edit production code → run the tests (passes). Run `/context` to confirm `tdd.md` is in the Memory files list.
+`/clear`, then send the same push-notification prompt. This time the tool calls should go: edit a test → run the tests (fails) → edit production code → run the tests (passes). Run `/context all` to confirm `tdd.md` is in the Memory files list.
 
 ### 5b.4 Find the Limit
 
@@ -394,7 +394,7 @@ First write failing tests in src-dotnet/tests/TaskManager.UnitTests/Domain/TaskT
 - Task.Create(title, description) defaults Priority to Medium and DueDate to null
 - Task.Create(title, description, Priority.High, futureUtcDate) sets both
 - A due date in the past throws ArgumentException
-- Title null/empty/whitespace throws ArgumentException (this closes the TODO in Create)
+- Title null/empty/whitespace throws an ArgumentException (use Assert.ThrowsAny<ArgumentException>, because null throws the subtype ArgumentNullException; this closes the TODO in Create)
 
 Run them and show the failures. Then add Priority and DueDate (DateTime?, UTC) to Task with the minimal change to make them pass, keeping existing callers compiling.
 ```
@@ -413,7 +413,7 @@ First add failing tests to TaskTest.java:
 Run them and show the failures. Then add priority and dueDate (LocalDateTime) to Task with the minimal change. Keep the existing create overloads working.
 ```
 
-> 🟩 **Spring note**: changing `reconstitute` ripples into `TaskMapper` and `TaskEntity` in `taskmanager-infrastructure`. Ask Claude Code to update them and `TaskMapperTest` in the same step, then run `mvn -q test` from `src-springboot/`. The `dev` profile uses H2 with `create-drop`, so no migration is needed.
+> 🟩 **Spring note**: changing `reconstitute` ripples into `TaskMapper` and `TaskEntity` in `taskmanager-infrastructure`. Ask Claude Code to update them, `TaskMapperTest` (its `TaskEntity` fixtures need a priority) and the existing `reconstitute` call in `TaskTest` in the same step, then run `mvn -q test` from `src-springboot/`. The `dev` profile uses H2 with `create-drop`, so no migration is needed.
 
 ---
 
@@ -444,7 +444,7 @@ Leave the GetTaskAsync / UpdateTaskStatusAsync stubs alone.
 #### 🔷 .NET Prompt — API layer
 
 ```
-Implement POST /tasks in src-dotnet/src/TaskManager.Api/Extensions/EndpointExtensions.cs. Uncomment and adapt the CreateTaskRequest and TaskResponse records to include priority and dueDate. Return 201 Created with a Location header on success, and 400 ProblemDetails when the service throws ArgumentException. Keep the other commented-out endpoints as they are.
+Implement POST /tasks in src-dotnet/src/TaskManager.Api/Extensions/EndpointExtensions.cs. Uncomment and adapt the CreateTaskRequest record to include priority and dueDate. Return 201 Created with a Location header and an { id } body on success, and 400 ProblemDetails when the service throws ArgumentException. Keep the other commented-out endpoints, and the TaskResponse record they use, as they are.
 ```
 
 Verify it end-to-end:
@@ -467,6 +467,8 @@ curl -i -X POST http://localhost:5215/tasks \
 
 Expect `201` for the first and `400` (with the valid priorities listed) for the second.
 
+> **Why an `{ id }` body?** `AddTaskAsync` returns only the new `TaskId`, and `GetTaskAsync` stays a stub, so there is nothing to build a full `TaskResponse` from yet. That record belongs to the GET endpoint.
+
 > **Why no integration test here?** The .NET integration test stubs (`src-dotnet/tests/TaskManager.IntegrationTests/UnitTest1.cs`) for `POST /tasks` belong to Lab 5, where you'll write characterization tests before refactoring. For now, unit tests plus a `curl` check are enough.
 
 #### 🟩 Spring Boot Prompt — Application + API
@@ -475,7 +477,7 @@ Expect `201` for the first and `400` (with the valid priorities listed) for the 
 Implement backlog Item 3 using TDD.
 
 1. Add failing tests first:
-   - TaskServiceTest: createTask with priority and dueDate saves a task with those values; an unknown priority throws IllegalArgumentException
+   - TaskServiceTest: createTask(title, description, priority, dueDate) saves a task with those values; the priority is a String that the service parses, so an unknown priority throws IllegalArgumentException and a missing one defaults to MEDIUM
    - TaskApiIntegrationTest (MockMvc): POST /api/tasks with priority "HIGH" and a future dueDate returns 201 and echoes both fields; priority "URGENT" returns 400 ProblemDetail; omitting priority defaults to MEDIUM
 2. Run the tests and show the failures.
 3. Then implement: add a TaskService.createTask overload taking priority and dueDate, add priority and dueDate to CreateTaskRequest and TaskResponse (keep a two-argument CreateTaskRequest(title, description) constructor so the existing tests still compile), and update TaskController's POST handler. GlobalExceptionHandler already maps IllegalArgumentException to 400.
@@ -513,11 +515,12 @@ The `docs/adr/` folder doesn't exist yet — Claude Code will create it. Read th
 ## Step 11: Review and Commit (2 min)
 
 ```bash
+git add -A
 git status
-git diff --stat
+git diff --staged --stat
 ```
 
-You should see the backlog file, domain changes, application/API changes, tests, and the ADR.
+Stage first, because new files (such as `Priority.java` and the ADR) don't appear in a plain `git diff`. You should see the backlog file, domain changes, application/API changes, tests, and the ADR.
 
 ```
 Run all tests, then summarize this work as a conventional commit message.
@@ -613,6 +616,10 @@ That's expected — edits are blocked until you approve the plan. Approve it, or
 
 Any test file with both `using FakeItEasy;` and `using TaskManager.Domain.Tasks;` sees two `Priority` types. Add an alias at the top of the file: `using Priority = TaskManager.Domain.Tasks.Priority;`.
 
+**.NET: a title test fails with `Expected: typeof(System.ArgumentException) Actual: typeof(System.ArgumentNullException)`**
+
+`Assert.Throws<T>` needs the exact exception type, and `ArgumentException.ThrowIfNullOrWhiteSpace` throws `ArgumentNullException` for null. Use `Assert.ThrowsAny<ArgumentException>` in that test.
+
 **.NET: `POST /tasks` returns 404**
 
 `Program.cs` already calls `MapTaskEndpoints()`, so the route is most likely still commented out in `EndpointExtensions.cs`, or the API wasn't restarted. Ask: *"Show me which routes MapTaskEndpoints registers."*
@@ -627,7 +634,7 @@ VS Code's Java extension (installed in the Spring dev container) compiles into t
 
 **Claude Code produces code that doesn't follow CLAUDE.md conventions**
 
-Use `/clear` or restart Claude Code — the root CLAUDE.md loads at startup, so edits made mid-session may not be picked up. Run `/context` to confirm which memory files are loaded.
+Use `/clear` or restart Claude Code — the root CLAUDE.md loads at startup, so edits made mid-session may not be picked up. Run `/context all` to confirm which memory files are loaded.
 
 ---
 

@@ -77,10 +77,10 @@ So when you start `claude` at the repo root and ask it to change `src-dotnet/src
 Two built-in commands show you the memory system at work:
 
 ```
-/context
+/context all
 ```
 
-`/context` visualizes what's filling the context window — look for the **Memory files** section to see which `CLAUDE.md` and rules files loaded at launch.
+`/context` visualizes what's filling the context window. In fullscreen mode it collapses the per-item breakdown, so add `all` (as above) to expand it, then look for the **Memory files** section to see which `CLAUDE.md` and rules files loaded at launch.
 
 ```
 /memory
@@ -217,7 +217,7 @@ Notes:
 
 ### C.2 Watch a Rule Load
 
-In a fresh session (`/clear`), run `/context` and note which memory files are listed. Then:
+In a fresh session (`/clear`), run `/context all` and note which memory files are listed. Then:
 
 #### 🔷 .NET Prompt
 
@@ -442,7 +442,7 @@ Look for a "Saved … memory" message, then run `/memory` → open the auto memo
 
 ### E.4 Bootstrapping a New Repo with `/init`
 
-You won't need it here (this repo already has memory files), but on your own projects `/init` analyzes the codebase and generates a starter `CLAUDE.md` with build commands, test instructions, and conventions. If a `CLAUDE.md` already exists, it suggests improvements instead of overwriting. Set `CLAUDE_CODE_NEW_INIT=1` for an interactive flow that also offers to set up skills, hooks, and `CLAUDE.local.md`.
+You won't need it here (this repo already has memory files), but on your own projects `/init` analyzes the codebase and generates a starter `CLAUDE.md` with build commands, test instructions, and conventions. If a `CLAUDE.md` already exists, it suggests improvements instead of overwriting. Set `CLAUDE_CODE_NEW_INIT=1` for an interactive flow that asks which artifacts to set up: `CLAUDE.md` files, skills, hooks, and personal memory files such as `CLAUDE.local.md`.
 
 ---
 
@@ -462,7 +462,7 @@ Remember: all of these are **context, not enforcement**. To guarantee something 
 ## Success Criteria
 
 - [ ] You can explain the memory model (managed → user → project/rules → local → subdirectory, plus auto memory) and when each file loads
-- [ ] You used `/context` and `/memory` to see which memory files are active
+- [ ] You used `/context all` and `/memory` to see which memory files are active
 - [ ] You watched a path-scoped rule load and created `.claude/rules/domain-layer.md`
 - [ ] You wrote a tests `CLAUDE.md` for your stack (`src-dotnet/tests/CLAUDE.md` or `src-springboot/taskmanager-application/src/test/CLAUDE.md`) with an `@path` import, and Claude Code uses it to generate better tests
 - [ ] You created (or planned) a `~/.claude/CLAUDE.md` and know when to use `CLAUDE.local.md`
@@ -478,7 +478,7 @@ Add a "Domain Vocabulary" section to the root `CLAUDE.md` that defines the bound
 ## Troubleshooting
 
 **Claude Code isn't following CLAUDE.md conventions**
-- Run `/context` and check the **Memory files** list — is the file actually loaded?
+- Run `/context all` and check the **Memory files** list — is the file actually loaded?
 - Subdirectory `CLAUDE.md` files and path-scoped rules load only after Claude reads or edits a matching file; ask it to read one first
 - Verify the file is in the right place: `find . -name "CLAUDE.md"` and `ls .claude/rules/` (PowerShell: `Get-ChildItem -Recurse -Filter CLAUDE.md`)
 - Make instructions concrete and verifiable ("Use file-scoped namespaces", not "Write clean code")
@@ -493,7 +493,7 @@ Add a "Domain Vocabulary" section to the root `CLAUDE.md` that defines the bound
 
 **Conflicting instructions across memory files**
 - Files are concatenated, not overridden — Claude may follow either instruction. Remove the conflict.
-- Run `/doctor prompt-audit` (recent Claude Code versions) to have Claude look for outdated or contradictory instructions across your memory files
+- Run `/doctor prompt-audit` (Claude Code v2.1.283 or later, with the bundled `/claude-api` skill enabled) to have Claude look for instructions written for older models, references to files or commands that don't exist, and files that contradict each other
 
 **Claude saved something to auto memory that should be in CLAUDE.md**
 - Ask Claude: "Move that note from auto memory into CLAUDE.md", or edit both via `/memory`

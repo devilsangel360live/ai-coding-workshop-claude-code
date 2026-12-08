@@ -125,8 +125,8 @@ Watch what happens while it researches. In plan mode, Claude Code often delegate
 When the plan appears, you'll get three choices: **Yes, and use auto mode** (or **Yes, auto-accept edits**), **Yes, manually approve edits**, and **No, keep planning**. Choose **No, keep planning** and push back like you would on a design doc:
 
 ```
-Phase 3 feels too broad — it's touching both the validation bug and the logging
-in one step. Split those into separate phases so each has its own test checkpoint.
+Phase 3 feels too broad — it bundles unrelated fixes into one step. Split it into
+separate phases so each has its own test checkpoint.
 ```
 
 ```
@@ -143,6 +143,8 @@ Every round stays in plan mode — your source files don't change no matter how 
 Approving a plan exits plan mode **and starts execution**, so don't approve it here. Instead:
 
 1. Choose **No, keep planning** one last time, then press `Shift+Tab` until you're in **Manual** mode (`⏸ manual mode on`). This leaves plan mode without approving anything.
+
+   > ⚠️ Don't press `Shift+Tab` while the approval prompt is still open: there it **approves** the plan and starts executing it. Choose **No, keep planning** (or press `Esc`) first.
 2. Ask:
 
    ```
@@ -166,7 +168,7 @@ You may have seen advice to write "think", "think hard", or "think harder" in pr
 | **Effort level** | Session (or saved default) | `/effort low\|medium\|high\|xhigh\|max\|auto`, the left/right arrows in `/model`, or `claude --effort high` at launch |
 | **`ultrathink`** | One turn | Type the word anywhere in a prompt; Claude Code adds an instruction to reason deeply on that turn (on recent versions it shows in rainbow colors and can raise that turn to `xhigh`) |
 | **Thinking on/off** | Session | `Option+T` (macOS) / `Alt+T` (Windows/Linux); default in `/config`. The newest models always think, so the toggle may show *Thinking can't be turned off* |
-| **See the thinking** | Display | `Ctrl+O` toggles verbose output, showing reasoning in gray italics |
+| **See the thinking** | Display | `Ctrl+O` opens the transcript viewer, where you can expand thinking. By default thinking shows as a collapsed stub; set `showThinkingSummaries` to `true` in your settings to see the full summaries |
 
 Effort levels, roughly:
 

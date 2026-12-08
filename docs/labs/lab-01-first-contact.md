@@ -26,7 +26,7 @@
 - 🔷 **.NET**: .NET 9 SDK (`dotnet --version`)
 - 🟩 **Spring Boot**: Java 21 JDK and Maven 3.9+ (`java -version`, `mvn --version`)
 
-> **Why fork?** Later labs (the optional GitHub MCP part of Lab 10, CI workflows in Lab 13, `/security-review` which needs an `origin` remote) require a remote you can push to and query. The fork is the foundation — set it up now.
+> **Why fork?** Later labs (the optional GitHub MCP part of Lab 10, CI workflows in Lab 13, `/security-review` which needs an `origin` remote) require a remote you can push to and query. The fork is the foundation — set it up now. (On a shared Azure DevOps repo, your branch on that repo plays the same role.)
 
 ---
 
@@ -62,7 +62,7 @@ What happens next depends on how your cohort authenticates:
 | **Console API key** (`ANTHROPIC_API_KEY` set) | A one-time prompt asking you to approve the key. |
 | **Devcontainer + forwarded token** (`CLAUDE_CODE_OAUTH_TOKEN`) | Nothing — you're already signed in. |
 
-You may also be asked whether you trust the files in this folder — say yes; this is your own fork.
+You may also be asked whether you trust the files in this folder — say yes; this is your own clone.
 
 Once you're at the prompt, check which account is active:
 
@@ -80,7 +80,7 @@ Type `/exit` to leave, then continue below.
 
 ### B.1 Open Claude Code in the Workshop Repository
 
-Navigate to your fork's clone and start Claude Code:
+Navigate to your clone of the repo and start Claude Code:
 
 ```bash
 cd ai-coding-workshop-claude-code
@@ -152,7 +152,7 @@ Two more you'll use later — **don't run them now**:
 | `/init` | Analyzes the codebase and generates (or improves) a `CLAUDE.md` | Lab 2 |
 | `/code-review` | Reviews your current changes, a branch, or a PR (`/review` is an alias) | Labs 7–8 |
 
-> `/context` is worth a second look: notice that `CLAUDE.md` is already loaded before you've typed anything. That's the "project memory" you'll write in Lab 2.
+> `/context all` is worth a second look (`all` expands the breakdown in fullscreen mode): notice that `CLAUDE.md` is already loaded before you've typed anything. That's the "project memory" you'll write in Lab 2.
 
 ### C.2 Permission Modes (Shift+Tab)
 

@@ -28,7 +28,7 @@ MCP (Model Context Protocol) is an open standard that lets Claude Code communica
 ## Prerequisites
 
 - Completed Labs 1–9
-- Node.js 18+ with `npx` (Part B runs the filesystem server via `npx`; nothing is installed globally)
+- Node.js 24+ with `npx` (the filesystem server package requires Node 24 or later; Part B runs the filesystem server via `npx`; nothing is installed globally)
 - **Optional, for Part C only:** a GitHub **fine-grained personal access token** with read access to the repositories you want to query (Issues + Pull requests + Contents: read-only is enough for this lab). Part C is GitHub-specific and optional: without a token, or if your team uses another git provider, watch the facilitator's demo instead
 - Optional: Docker, if you prefer running the GitHub MCP server locally instead of using GitHub's hosted endpoint
 
@@ -131,7 +131,9 @@ You should see something like:
 }
 ```
 
-> **Portability tip:** Don't commit absolute paths like `/Users/you/src/...` — teammates won't have them. `.mcp.json` supports environment variable expansion (`${VAR}` and `${VAR:-default}`) in `command`, `args`, `env`, `url`, and `headers`. Claude Code sets `CLAUDE_PROJECT_DIR` for the server process, so a portable form is `"${CLAUDE_PROJECT_DIR:-.}"` (the `:-.` default is required in `.mcp.json`).
+> **Portability tip:** Don't commit absolute paths like `/Users/you/src/...` — teammates won't have them. `.mcp.json` supports environment variable expansion (`${VAR}` and `${VAR:-default}`) in `command`, `args`, `env`, `url`, and `headers`. Claude Code sets `CLAUDE_PROJECT_DIR` for the server process, so a portable form is `"${CLAUDE_PROJECT_DIR:-.}"` (the `:-.` default is required in `command` and `args`).
+
+> **Don't commit it by accident:** `.mcp.json` is not git-ignored, so `git add -A` would stage it. Delete it when you finish this lab (see Clean Up), or stage files by name.
 
 ### B.3 Verify the Connection
 
@@ -151,7 +153,7 @@ Start Claude Code. Because `filesystem` comes from a project `.mcp.json`, Claude
 `/mcp` shows each server, its scope, connection status (✔ / ✘), and its tools. Select `filesystem` to browse tools such as `read_text_file`, `list_directory`, `search_files`, and `directory_tree`.
 
 ```
-Using the filesystem MCP tools, show me the directory tree of src-dotnet/ two levels deep.
+Using the filesystem MCP tools, show me the directory tree of src-dotnet/ (or src-springboot/ if you're on the Spring Boot track) two levels deep.
 ```
 
 > **Note on tool search:** By default Claude Code *defers* MCP tool definitions — only tool names load at startup, and Claude looks up full schemas on demand. That's why adding many servers doesn't blow up your context window. Run `/context` to see how little space the MCP tools take.
@@ -171,7 +173,7 @@ Try `@` and `/` now and note what (if anything) your `filesystem` server exposes
 
 ## Part C: Connect GitHub's Official MCP Server (Optional, 12 min)
 
-> **Optional, GitHub only.** This part needs a GitHub token and a github.com repository. If you don't have a token, or your team hosts code somewhere else (GitLab, Azure DevOps, Bitbucket), watch the facilitator's demo or skip to Part D — you've already met the core ideas in Parts A and B. The same pattern works with any provider's MCP server: you'd add that provider's server with `claude mcp add`, authenticate it, and ask the same kinds of questions about your own backlog.
+> **Optional, GitHub only.** This part needs a GitHub token and a github.com repository. If you don't have a token, or your team hosts code somewhere else (GitLab, Azure DevOps, Bitbucket), watch the facilitator's demo or skip to Part D — you've already met the core ideas in Parts A and B. The same pattern works with any provider's MCP server: you'd add that provider's server with `claude mcp add`, authenticate it, and ask the same kinds of questions about your own backlog. For Azure DevOps, Microsoft publishes an official server (`microsoft/azure-devops-mcp`); per its README the local form is `claude mcp add --transport stdio azure-devops -- npx -y @azure-devops/mcp <your-organization>`, which needs Node 20+ and opens a browser for Microsoft sign-in.
 
 > ⚠️ The old `@modelcontextprotocol/server-github` npm package is **archived and no longer maintained**. Use GitHub's official server ([github/github-mcp-server](https://github.com/github/github-mcp-server)) instead — either GitHub's hosted endpoint (recommended) or its Docker image.
 
@@ -312,7 +314,7 @@ Then lock it down: add a deny rule to `.claude/settings.local.json` so the GitHu
 
 ```bash
 claude mcp remove filesystem --scope project   # removes it from .mcp.json
-claude mcp remove github                         # local scope
+claude mcp remove github --scope local
 ```
 
 Don't commit an `.mcp.json` you created only for this lab unless your team wants it.

@@ -33,7 +33,7 @@ Claude Code's permissions model is a safety boundary between "Claude Code can su
 
 ### A.1 Permission Modes
 
-A **permission mode** sets the overall level of autonomy for a session. Press **`Shift+Tab`** to cycle `auto → manual → acceptEdits → plan`; the current mode is shown below the prompt. `dontAsk` and `bypassPermissions` aren't in the cycle (see below).
+A **permission mode** sets the overall level of autonomy for a session. Press **`Shift+Tab`** to cycle `auto → manual → acceptEdits → plan`; the current mode is shown below the prompt. `dontAsk` is never in the cycle, and `bypassPermissions` only appears after you start a session with it (see below).
 
 | Mode | What runs without asking | Typical use |
 |---|---|---|
@@ -109,7 +109,7 @@ Rules are written as `Tool` or `Tool(specifier)`:
 Rules are evaluated **deny → ask → allow**; the first match wins and specificity doesn't matter. So `Bash(dotnet *)` in `allow` does **not** let `dotnet ef …` through when `Bash(dotnet ef *)` is in `deny`.
 
 A few gotchas worth knowing:
-- `Bash(dotnet:*)` is the older spelling of `Bash(dotnet *)` — both work; the space form is preferred.
+- `Bash(dotnet:*)` is an equivalent way to write `Bash(dotnet *)`; the space form is what Claude Code writes when you choose "don't ask again".
 - Use `Edit(path)` / `Read(path)` for file rules. `Write(path)` rules are accepted but **never match** anything.
 - Read-only commands like `ls`, `cat`, `grep`, `find`, and read-only `git` already run without a prompt — you don't need allow rules for them.
 - Bash rules match command text, so they're a convenience boundary, not a security sandbox. For OS-level isolation of shell commands, see `/sandbox` (macOS, Linux and WSL2; native Windows runs commands unsandboxed).
@@ -142,7 +142,7 @@ Settings files are watched, so the change applies to the running session — no 
 List the open pull requests in this repo using the gh CLI.
 ```
 
-This time there should be no permission prompt for `gh pr list` — Claude Code runs it directly. (If `gh` isn't installed or authenticated, the command itself fails; that's fine — what matters is that you weren't prompted.)
+This time there should be no permission prompt for `gh pr list` — Claude Code runs it directly. (If `gh` isn't installed or authenticated, the command itself fails; that's fine — what matters is that you weren't prompted. On an Azure DevOps repo `gh` can't list your pull requests, so expect that failure. If you have the Azure CLI with its DevOps extension, you can add `Bash(az repos pr list *)` and ask for that instead.)
 
 ### B.3 Ask vs. Deny
 
@@ -317,6 +317,8 @@ echo '{"tool_name":"Edit","tool_input":{"file_path":"/repo/src-dotnet/src/TaskMa
 
 You should see the block message with `exit=2`, then `exit=0`.
 
+> The `".env"` pattern is a substring match, so it also blocks `.envrc`, `.env.example` and similar files. That's fine for this exercise; tighten the pattern before adopting the hook for real work.
+
 **Then test it live:**
 
 ```
@@ -350,7 +352,7 @@ esac
 exit 0
 ```
 
-Confirm and write. Then ask Claude to make a small change to `src-dotnet/src/TaskManager.Domain/Tasks/Task.cs` and check `git diff` — the file should come back consistently formatted.
+Confirm and write. Then ask Claude to make a small change to `src-dotnet/src/TaskManager.Domain/Tasks/Task.cs` and check `git diff` — the file should come back consistently formatted. Expect `git diff` to also show a few whitespace-only changes on blank lines Claude didn't touch: the committed file has trailing spaces there, and the formatter cleans them.
 
 > **Spring Boot track**: this project has no Java formatter configured (no Spotless or similar), so read C.5 for the pattern and go straight to C.6, which has a Spring version. Don't add new Maven plugins without asking.
 
@@ -487,7 +489,7 @@ Exit code 2 on `Stop` prevents Claude from stopping and sends your stderr back a
 
 **Seeing hook stderr**
 
-Claude Code doesn't show stderr from a hook that exits 0. Start with `claude --debug` to see hook execution details, or temporarily append `2>> .claude/hook-errors.log` to the command.
+Claude never sees stderr from a hook that exits 0, and neither do you. Run `claude --debug` and read the log at `~/.claude/debug/<session-id>.txt` (`--debug` doesn't print to the terminal; `--debug-file <path>` picks the location), or temporarily append `2>> .claude/hook-errors.log` to the command.
 
 ---
 
