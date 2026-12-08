@@ -56,7 +56,7 @@ The code options only appear when that checkpoint has tracked file changes to re
 ### A.3 What Checkpoints Don't Track
 
 - **Bash-made changes**: files changed *only* by shell commands (`dotnet format`, `mvn`, `sed`, `rm`, a test that writes files) aren't captured. Use git.
-- **External changes**: your own edits in the IDE, or edits from another Claude Code session, normally aren't captured.
+- **External changes**: your own edits in the IDE, or edits from another Claude Code session, normally aren't captured. Worse, if you edit a file in your IDE after a checkpoint and Claude also touched that file, restoring code can overwrite your edit. Commit or stash your own work before you rewind.
 - **Subagent edits**: edits made by subagents (including a background `/code-review --fix`) generally aren't restored. Use git.
 
 ### A.4 How This Differs from Git
@@ -123,7 +123,7 @@ matching my exact style, just make it cleaner and more consistent everywhere
 you see room for it.
 ```
 
-Let Claude Code run with this. Because the instruction is broad ("across the whole file," "everywhere you see room for it") rather than scoped to one method or one concern, there's a good chance it touches more than you'd have approved turn-by-turn. In a validation run on .NET it rewrote most of the file, removed the `Thread.Sleep`, narrowed which exceptions are swallowed, and sealed the class, none of which you asked for. On Spring, look for the same kinds of change: the `Thread.sleep`, swallowed exceptions, a class made `final`.
+Let Claude Code run with this. Because the instruction is broad ("across the whole file," "everywhere you see room for it") rather than scoped to one method or one concern, there's a good chance it touches more than you'd have approved turn-by-turn. In a validation run on .NET it rewrote most of the file, removed the `Thread.Sleep`, narrowed which exceptions are swallowed, and sealed the class, none of which you asked for. On Spring, look for the same kinds of change: the `Thread.sleep`, swallowed exceptions, a class made `final`. If you did Lab 5 Phase 4, the sleep and the swallowed exceptions are already gone, so expect different overreach: changed signatures, logging levels or messages, or class modifiers.
 
 ### B.4 Confirm the Damage
 
@@ -146,7 +146,7 @@ Then ask Claude to account for it:
 List every behavior change in that edit, including ones the characterization tests don't cover.
 ```
 
-You're looking for anything you didn't ask for: a failing test, a removed `Thread.Sleep` / `Thread.sleep`, changed exception types, a class that's now `sealed` (.NET) or `final` (Java), or methods restructured that had nothing to do with error handling. Whether or not a test failed, you're going to rewind.
+You're looking for anything you didn't ask for: a failing test, a removed `Thread.Sleep` / `Thread.sleep` (if Lab 5 Phase 4 left one), changed exception types or logging, a class that's now `sealed` (.NET) or `final` (Java), or methods restructured that had nothing to do with error handling. Whether or not a test failed, you're going to rewind.
 
 ### B.5 Rewind to the Last-Good Checkpoint
 

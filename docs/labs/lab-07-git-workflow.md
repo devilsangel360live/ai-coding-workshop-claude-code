@@ -7,7 +7,7 @@
 - Use Claude Code's `/code-review` command (alias `/review`) for a pre-commit review, including effort levels, targets, and `--fix`
 - Generate documentation comments (XML docs / Javadoc) for the code you changed
 - Generate conventional commit messages grounded in actual diffs
-- Produce a complete PR description from session context and open the PR with the `gh` CLI
+- Produce a complete PR description from session context and open the PR (with the `gh` CLI on GitHub, or from the web UI on Azure DevOps)
 - Understand when to trust Claude Code's git operations and when to verify
 
 > **Note**: `/code-review` is a bundled skill that reviews your actual diff — not just the conversation — for correctness bugs. `/review` is an alias for it. (Before v2.1.223, `/review` was a different command that reviewed a GitHub PR by number; older blog posts describe that behavior.)
@@ -18,7 +18,7 @@
 
 - Completed Labs 1–6
 - Labs 3–6 committed on your personal branch, as each lab suggests. Step 1 reviews those commits; Step 2 creates the uncommitted changes you'll stage and commit in Steps 3–4.
-- `gh` CLI installed and authenticated (`gh auth status`) — needed only for the optional PR steps, and only on GitHub (see 5.2 for other hosts)
+- `gh` CLI installed and authenticated (`gh auth status`) — needed only for the optional PR steps, and only on GitHub (see 5.2 for Azure DevOps and other hosts)
 
 ---
 
@@ -76,8 +76,8 @@ Then, on either stack:
 | `medium` … `max` | Broader coverage. With no level, it reuses the last level you typed |
 | `ultra` | Deep multi-agent review in the cloud (limited free runs, then usage credits) — not needed today |
 | `--fix` | Also apply the findings to your working tree (edits go through your permission mode) |
-| `--comment` | Post findings as inline comments on a GitHub PR (or as a note on a GitLab merge request) |
-| target | A PR number, branch, path, or revision range such as `main...my-branch` |
+| `--comment` | Post findings as inline comments on a GitHub PR (or as a note on a GitLab merge request). Azure DevOps isn't supported: read the findings in the terminal |
+| target | A PR number, branch, path, or revision range such as `main...my-branch`. The range works on any host; PR numbers need GitHub or GitLab |
 
 ### 1.2 Act on the Review
 
@@ -197,7 +197,13 @@ A good Claude Code-generated PR description includes:
 - How it was tested (test file names, pass counts)
 - What reviewers should look at closely
 
-### 5.2 Open the PR with `gh` (optional)
+### 5.2 Open the PR (optional)
+
+Pick the track that matches where your workshop repo lives. Either way you end with an open PR that you don't need to merge. If your group uses Azure DevOps, the facilitator demos the GitHub-only parts.
+
+> `pr-body.md` is a scratch file for pasting into the PR. Don't commit it.
+
+#### GitHub (your fork)
 
 Claude Code uses the `gh` CLI for GitHub operations. Push your branch to your fork and ask:
 
@@ -207,19 +213,43 @@ Save that PR description to pr-body.md, then open a pull request against my fork
 
 > **Why `--repo`?** In a fork, `gh pr create` can default to the *parent* repository (the workshop's `upstream`), so the PR would land on the wrong repo. Naming your fork explicitly keeps it on your fork. Check the command before approving it.
 
-> **Not on GitHub?** Skip the `gh` commands. Push your branch to your host and open the pull request (or merge request) from its web UI, pasting the text from `pr-body.md`. On GitLab, install `glab` and `/code-review --comment` posts the findings to the merge request; on Azure DevOps, `az repos pr create` does the same job as `gh pr create`. If everyone shares one Azure DevOps workshop repo, open your PR into `main` but **don't complete it**: that `main` is everyone's starting point.
-
-Then review the PR itself and post the findings as inline comments:
+Then review the PR itself and post the findings as inline comments (GitHub only):
 
 ```
 /code-review <pr-number> --comment
 ```
 
-To work through reviewer feedback later, just ask — there's no dedicated command (the old `/pr-comments` command was removed):
+To work through reviewer feedback later, just ask. There's no dedicated command (the old `/pr-comments` command was removed):
 
 ```
 Use gh to read the review comments on PR #<number> and address each one. Summarize what you changed per comment.
 ```
+
+#### Azure DevOps (shared repo)
+
+Everyone shares one repo, so push only your own branch, never `main`:
+
+```bash
+git push -u origin workshop/your-name
+```
+
+Then:
+
+1. Ask Claude Code: `Save that PR description to pr-body.md.`
+2. In Azure DevOps, open **Repos > Pull requests > New pull request**. Choose your branch as the source and `main` as the target, and paste the text from `pr-body.md` into the description.
+3. **Don't complete the pull request.** That `main` is everyone's starting point. Leave it open, or abandon it when you're done.
+
+`/code-review --comment` can't post to Azure DevOps, so review the whole branch the way the PR will show it and read the findings in the terminal:
+
+```
+/code-review main...workshop/your-name
+```
+
+To work through reviewer feedback, copy the comments from the PR page into your prompt and ask Claude Code to address each one.
+
+> If you already use the Azure CLI with its `azure-devops` extension, `az repos pr create` does the same job as `gh pr create`. It isn't installed in the workshop devcontainers, so the web UI is the path for today.
+
+On GitLab, install `glab`: `/code-review --comment` posts the findings as a note on the merge request. On any other host, push your branch and open the pull request from its web UI.
 
 ---
 
@@ -229,7 +259,7 @@ Use gh to read the review comments on PR #<number> and address each one. Summari
 - Reading diffs and producing accurate commit messages
 - Generating PR descriptions that reflect actual changes (not just the last conversation)
 - Running `/code-review` against the real diff, not a summarized version
-- Driving `gh` for PRs, review comments, and CI status
+- Driving `gh` for PRs, review comments, and CI status (on GitHub)
 
 ### What to Watch For
 - Claude Code can stage and commit files — confirm `git status` before running any git add/commit prompts

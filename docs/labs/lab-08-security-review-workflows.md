@@ -32,7 +32,7 @@ This is the first lab of Day 2. It reviews the branch you built on Day 1, then s
 
 - Completed Lab 7 — comfortable running `/code-review` and generating commit messages from diffs
 - Personal branch, clean working tree (commit or stash Lab 7's work first)
-- An `origin` remote (your fork) with a known default branch. Check with:
+- An `origin` remote (your fork, or the shared Azure DevOps repo) with a known default branch. Check with:
 
 ```bash
 git remote -v
@@ -195,7 +195,7 @@ Report every rule match, even if the app has no authentication yet.
 
 Confirm it shows up in the `/` menu and in `/skills`. Its first finding should be the gap `/security-review` didn't report: the assign path checks that the task exists but never compares the caller's organization with the task's `OrganizationId`. (In validation, it flagged exactly that, with file and line.) Try `/security-checklist src-dotnet/src/TaskManager.Api` (🟩 `src-springboot/taskmanager-api`) to scope it with `$ARGUMENTS`.
 
-Commit `.claude/skills/security-checklist/` — skills in `.claude/skills/` are shared with everyone who clones the repo.
+Commit `.claude/skills/security-checklist/` — skills in `.claude/skills/` are shared with everyone who clones the repo once it is merged.
 
 > **Key practice**: A project skill like this is how a team encodes "things every reviewer on this project should know to check" into something that runs the same way every time — not tribal knowledge that lives in one senior engineer's head.
 
@@ -270,11 +270,11 @@ Security review works best in layers. Beyond what you ran today:
 
 | Stage | Tool | Notes |
 |---|---|---|
-| While Claude writes code | **`security-guidance` plugin** | `/plugin install security-guidance@claude-plugins-official`. Runs automatically; Claude reviews its own changes for injection, unsafe deserialization, etc. and fixes them in-session. (Needs Python 3.) Try it now: install it, then ask Claude to add a similar unprotected endpoint and watch it self-correct. |
+| While Claude writes code | **`security-guidance` plugin** | `/plugin install security-guidance@claude-plugins-official`. Runs automatically; Claude reviews its own changes for injection, unsafe deserialization, etc. and fixes them in-session. (Needs Python 3.7+, or 3.10+ for the agentic commit review. The first run creates a venv and installs the Claude Agent SDK, so it needs network access and pip.) Try it now: install it, then ask Claude to add a similar unprotected endpoint and watch it self-correct. |
 | On demand, single pass | **`/security-review`** | What you used today — committed branch changes vs. `origin` |
 | On demand, project rules | **`/security-checklist`** (your skill) | Domain knowledge generic tools don't have |
 | On demand, deep scan | **`claude-security` plugin** | Multi-agent scan of a whole repo or diff (`/plugin install claude-security@claude-plugins-official`) |
-| On every PR | **`anthropics/claude-code-security-review` GitHub Action** | Diff-aware PR scanner that comments findings on the PR; needs a `claude-api-key` secret. Not hardened against prompt injection — only run it on trusted PRs (require approval for outside contributors). Lab 13 covers Claude Code in CI. |
+| On every PR | **`anthropics/claude-code-security-review` GitHub Action** | GitHub only. Diff-aware PR scanner that comments findings on the PR; needs a `claude-api-key` secret. Not hardened against prompt injection — only run it on trusted PRs (require approval for outside contributors). On Azure DevOps there is no ready-made equivalent; use `/security-review` locally before you push. Lab 13 covers Claude Code in CI. |
 
 If `/plugin install` reports `Marketplace "claude-plugins-official" not found`, run `/plugin marketplace add anthropics/claude-plugins-official` first.
 

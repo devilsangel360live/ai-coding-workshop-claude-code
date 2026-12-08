@@ -108,6 +108,8 @@ Expect them to be a little slow (each type-1 call sleeps 100 ms) and to leave `t
 
 ## Step 3: Refactor in Phases (20 min)
 
+The four phases below are a script to follow. If you saved a plan in Lab 4, its phases may be named or ordered differently (for example, "fix real bugs" before "logging and guards"). That's fine: use your plan's order and borrow the prompts from here.
+
 ### Phase 1: Naming and Readability
 
 ```
@@ -142,19 +144,19 @@ Extract any code blocks longer than 5–6 lines into well-named private methods.
 
 ### Phase 4 (if time permits): Modernize
 
-These targets are also the ones the GitHub Copilot version of this workshop uses for `LegacyTaskProcessor` (if you took that one):
-
 ```
 Continue refactoring LegacyTaskProcessor:
 - Replace the magic numbers for type (1, 2) with an enum
 - Use StringBuilder (or a stream) instead of string concatenation in loops
-- Stop swallowing exceptions; inject a logger (ILogger<T> / SLF4J) and log failures
+- Stop swallowing exceptions; log failures with a logger (inject `ILogger<T>` in .NET; use a static SLF4J logger in Spring Boot, as `TaskController` does)
 - Extract the file write into an ITaskOutputWriter (.NET) / TaskOutputWriter (Spring Boot) abstraction
 - Remove Thread.Sleep
 Update LegacyBatchImportService to match. Run the characterization tests after each change.
 ```
 
 Some of these intentionally change behavior (logging, no sleep). If a characterization test now documents behavior you *meant* to change, update that test deliberately and say so in your commit message.
+
+The enum and the new constructor also change the public signatures, so the test call sites (and `new LegacyTaskProcessor()` in the tests) must change too. Update them mechanically and leave the assertions alone: the expected results should stay the same.
 
 ### 3.1 Context Management During Long Tasks
 
@@ -235,7 +237,7 @@ If you see anything unexpected:
 In [filename], you changed [X]. I didn't ask for that. Revert just that change.
 ```
 
-Claude Code can undo specific changes without reverting the whole session.
+Claude can edit just that change back. (Lab 6 covers `/rewind`, which restores code to an earlier checkpoint instead; it doesn't track files that only shell commands changed.)
 
 ---
 

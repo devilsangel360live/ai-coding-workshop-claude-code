@@ -14,7 +14,7 @@ For participants who cannot use Dev Containers. If you can use the devcontainer,
 | Java JDK | 21+ | `java -version` |
 | Maven | 3.9+ | `mvn --version` |
 | Git | any recent | `git --version` |
-| Node.js (with `npx`) | 18+ | `node --version` (Lab 10 runs an MCP server via `npx`) |
+| Node.js (with `npx`) | 24+ | `node --version` (Lab 10 runs an MCP server via `npx`) |
 | `jq` | any recent | `jq --version` (Labs 9 and 13 parse JSON with it) |
 | GitHub CLI (`gh`) | optional | `gh --version` (only for the optional PR steps in Lab 7, on GitHub) |
 
@@ -274,7 +274,7 @@ Copy the real URL from **Clone** in **Repos > Files**. `git remote -v` shows onl
 
 These are small tools the Day 2 labs rely on. The devcontainers already include them.
 
-- **Node.js 18+ with `npx`** — Lab 10 runs the filesystem MCP server with `npx`. macOS: `brew install node`; Windows: `winget install OpenJS.NodeJS.LTS`; Linux: see [nodejs.org](https://nodejs.org). Verify: `node --version` and `npx --version`.
+- **Node.js 24+ with `npx`** — Lab 10 runs the filesystem MCP server with `npx`, and that package requires Node 24 or later. macOS: `brew install node`; Windows: `winget install OpenJS.NodeJS.LTS`; Linux: see [nodejs.org](https://nodejs.org). Verify: `node --version` and `npx --version`.
 - **`jq`** — Lab 9 hooks, Lab 13 JSON parsing, and the Lab 15 hook script. macOS: `brew install jq`; Windows: `winget install jqlang.jq`; Debian/Ubuntu: `sudo apt install jq`. Verify: `jq --version`. Without it the shipped hooks fail with a non-blocking `jq: command not found`.
 - **Python 3** *(optional)* — the `security-guidance` plugin in Lab 8 Part F needs it. Verify: `python3 --version`.
 
@@ -306,7 +306,7 @@ mvn --version
 cd src-springboot && mvn clean test
 
 # Day 2 tools
-node --version   # 18+
+node --version   # 24+
 jq --version
 git rev-parse --abbrev-ref origin/HEAD   # origin/main (Lab 8)
 
